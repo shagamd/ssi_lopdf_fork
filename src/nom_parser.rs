@@ -8,6 +8,8 @@ use std::str::{self, FromStr};
 
 use nom::branch::alt;
 use nom::bytes::complete::{tag, take, take_while, take_while1, take_while_m_n};
+use nom::character::complete::multispace0;
+use nom::character::complete::multispace1;
 use nom::character::complete::{digit0, digit1, one_of};
 use nom::character::{is_hex_digit, is_oct_digit};
 use nom::combinator::{map, map_opt, map_res, opt, verify};
@@ -396,7 +398,7 @@ fn xref(input: &[u8]) -> NomResult<Xref> {
     );
 
     delimited(
-        pair(tag(b"xref"), eol),
+        pair(tag(b"xref"), multispace0),
         fold_many1(
             xref_section,
             || -> Xref { Xref::new(0, XrefType::CrossReferenceTable) },
@@ -411,12 +413,12 @@ fn xref(input: &[u8]) -> NomResult<Xref> {
                 xref
             },
         ),
-        space,
+        multispace0,
     )(input)
 }
 
 fn trailer(input: &[u8]) -> NomResult<Dictionary> {
-    delimited(pair(tag(b"trailer"), space), dictionary, space)(input)
+    delimited(pair(tag(b"trailer"), multispace0), dictionary, multispace0)(input)
 }
 
 pub fn xref_and_trailer(input: &[u8], reader: &Reader) -> crate::Result<(Xref, Dictionary)> {
@@ -451,9 +453,9 @@ pub fn xref_and_trailer(input: &[u8], reader: &Reader) -> crate::Result<(Xref, D
 
 pub fn xref_start(input: &[u8]) -> Option<i64> {
     strip_nom(delimited(
-        pair(tag(b"startxref"), eol),
+        pair(tag(b"startxref"), multispace1),
         integer,
-        tuple((eol, tag(b"%%EOF"), space)),
+        tuple((multispace1, tag(b"%%EOF"), multispace0)),
     )(input))
 }
 
